@@ -103,7 +103,7 @@ class DuckDB:
 
         try:
             self.__conn.read_parquet(
-                file_glob=f"{path}/*.{format}",
+                f"{path}/*.{format}",
                 hive_partitioning=False,
                 compression="snappy",
             ).create(table)
@@ -204,7 +204,7 @@ class DuckDB:
                 self.__conn.table(table_name)
                 .filter(key == value)
                 .limit(1)
-                .fetchone()
+                .fetchall()
             )
         except CatalogException as error:
             logger.error("Error fetching data: {}", error)
@@ -215,7 +215,7 @@ class DuckDB:
 
         columns = self.__table_columns(table_name)
 
-        return dict(zip(columns, result))
+        return dict(zip(columns, result[0]))
 
     @howlong
     def fetch_many(
